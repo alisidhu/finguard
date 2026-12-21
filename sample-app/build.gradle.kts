@@ -32,7 +32,7 @@ android {
     lint {
         abortOnError = true
         warningsAsErrors = true
-        disable.addAll(listOf("GradleDependency", "NewerVersionAvailable", "OldTargetApi"))
+        disable.addAll(listOf("GradleDependency", "NewerVersionAvailable", "OldTargetApi", "AndroidGradlePluginVersion"))
     }
     buildFeatures {
         compose = true
