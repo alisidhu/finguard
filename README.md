@@ -2,8 +2,7 @@
 
 Enterprise-grade Android security SDK for fintech and banking applications.
 
-
-# [![](https://jitpack.io/v/alisidhu/finguard.svg)](https://jitpack.io/#alisidhu/finguard)
+[![](https://jitpack.io/v/alisidhu/finguard.svg)](https://jitpack.io/#alisidhu/finguard)
 
 ---
 
@@ -29,8 +28,12 @@ FinGuard is designed to help Android developers build secure, production-ready f
 Pick only the modules you need:
 
 ```kotlin
-implementation("com.github.alisidhu:finguard:latest.release")
+// All modules
+implementation("com.github.alisidhu:finguard:1.0.0")
 
+// Or individual modules
+implementation("com.github.alisidhu.finguard:finguard-crypto:1.0.0")
+implementation("com.github.alisidhu.finguard:finguard-storage:1.0.0")
 ```
 
 Quick start:
@@ -57,7 +60,7 @@ val encrypted = FinGuard.crypto().encrypt("secret".toByteArray())
 
 ## Status
 
-🚧 Under active development  
+v1.0.0 — Published on JitPack
 
 ---
 
