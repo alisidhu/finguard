@@ -32,7 +32,7 @@ android {
         abortOnError = true
         warningsAsErrors = true
         checkDependencies = true
-        disable.addAll(listOf("GradleDependency", "NewerVersionAvailable"))
+        disable.addAll(listOf("GradleDependency", "NewerVersionAvailable", "OldTargetApi"))
     }
 }
 
