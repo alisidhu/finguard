@@ -1,6 +1,7 @@
 package com.finguard.sdk.storage
 
 import com.finguard.sdk.core.CryptoService
+import com.finguard.sdk.core.FinGuardSecurityException
 import com.finguard.sdk.core.LogLevel
 import com.finguard.sdk.core.LoggingConfig
 import com.finguard.sdk.core.StorageService
@@ -48,7 +49,7 @@ internal class EncryptedStorageService(
         val plain =
             try {
                 crypto.decrypt(stored.toByteArray(Charsets.US_ASCII))
-            } catch (ex: Exception) {
+            } catch (ex: FinGuardSecurityException) {
                 log(LogLevel.WARN, "Rejected stored value that failed decryption")
                 throw StorageIntegrityException("Stored value failed decryption", ex)
             }
