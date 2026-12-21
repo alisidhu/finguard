@@ -73,7 +73,7 @@ internal class EncryptedStorageService(
         backend.remove(hashKey(key))
     }
 
-    fun clearAll() {
+    override fun clearAll() {
         backend.clearAll()
         log(LogLevel.INFO, "Cleared all secure storage entries")
     }
