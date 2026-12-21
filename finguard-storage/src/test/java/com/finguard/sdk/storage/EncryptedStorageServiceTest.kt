@@ -1,6 +1,7 @@
 package com.finguard.sdk.storage
 
 import com.finguard.sdk.core.CryptoService
+import com.finguard.sdk.core.FinGuardSecurityException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,6 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import java.util.Base64
 import javax.crypto.Cipher
@@ -40,18 +42,31 @@ private class TestAesCrypto : CryptoService {
     private val key = SecretKeySpec(ByteArray(32) { it.toByte() }, "AES")
     private val random = SecureRandom()
 
-    override fun encrypt(input: ByteArray): ByteArray {
+    override fun encrypt(
+        input: ByteArray,
+        associatedData: ByteArray?,
+    ): ByteArray {
         val iv = ByteArray(12).also { random.nextBytes(it) }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, iv))
+        associatedData?.let(cipher::updateAAD)
         return Base64.getEncoder().encode(iv + cipher.doFinal(input))
     }
 
-    override fun decrypt(input: ByteArray): ByteArray {
-        val raw = Base64.getDecoder().decode(input)
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, raw.copyOfRange(0, 12)))
-        return cipher.doFinal(raw.copyOfRange(12, raw.size))
+    override fun decrypt(
+        input: ByteArray,
+        associatedData: ByteArray?,
+    ): ByteArray {
+        try {
+            val raw = Base64.getDecoder().decode(input)
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, raw.copyOfRange(0, 12)))
+            associatedData?.let(cipher::updateAAD)
+            return cipher.doFinal(raw.copyOfRange(12, raw.size))
+        } catch (ex: GeneralSecurityException) {
+            // Mirrors the CryptoService contract: authentication failures are FinGuardSecurityException.
+            throw FinGuardSecurityException("decryption failed", ex)
+        }
     }
 }
 

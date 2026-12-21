@@ -1,6 +1,8 @@
 package com.finguard.sdk.crypto
 
-sealed class CryptoException(message: String, cause: Throwable? = null) : Exception(message, cause)
+import com.finguard.sdk.core.FinGuardSecurityException
+
+sealed class CryptoException(message: String, cause: Throwable? = null) : FinGuardSecurityException(message, cause)
 
 class KeyUnavailableException(message: String, cause: Throwable? = null) : CryptoException(message, cause)
 

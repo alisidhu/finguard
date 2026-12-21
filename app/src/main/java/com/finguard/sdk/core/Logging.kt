@@ -40,3 +40,16 @@ data class LoggingConfig(
     val enableSensitiveLogging: Boolean = false,
     val logger: FinGuardLogger = FinGuardLogger.Console(level),
 )
+
+/**
+ * Logs [message] at [level] when this config's threshold allows it.
+ * Every module logs through this function so filtering behaves the same everywhere.
+ */
+fun LoggingConfig.log(
+    level: LogLevel,
+    message: String,
+) {
+    if (level.priority >= this.level.priority) {
+        logger.log(level, message)
+    }
+}

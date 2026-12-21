@@ -18,4 +18,8 @@ class InMemorySecureStorage : StorageService {
     override fun clear(key: String) {
         data.remove(key)
     }
+
+    override fun clearAll() {
+        data.clear()
+    }
 }
