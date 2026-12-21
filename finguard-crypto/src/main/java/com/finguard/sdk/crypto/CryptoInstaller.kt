@@ -20,7 +20,7 @@ object CryptoInstaller {
     ): CryptoService {
         val keystore = KeystoreManager(requireStrongBox = requireStrongBox, keySize = config.keySize)
         val aesManager = AESManager(keyResolver = keystore, config = config)
-        return CryptoServiceImpl(aesManager, logging, config)
+        return CryptoServiceImpl(aesManager, logging)
     }
 }
 

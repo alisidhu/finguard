@@ -1,11 +1,34 @@
 package com.finguard.sdk.core
 
+/**
+ * Authenticated symmetric encryption.
+ *
+ * The output of [encrypt] is opaque binary: callers must not assume any text encoding.
+ * [associatedData] is authenticated but not encrypted. Decryption succeeds only when the
+ * same associated data is supplied, which binds a ciphertext to its context, such as the
+ * storage key it was written under.
+ *
+ * Implementations throw [FinGuardSecurityException] when a key is unavailable or a
+ * ciphertext fails authentication.
+ */
 interface CryptoService {
-    fun encrypt(input: ByteArray): ByteArray
+    fun encrypt(
+        input: ByteArray,
+        associatedData: ByteArray? = null,
+    ): ByteArray
 
-    fun decrypt(input: ByteArray): ByteArray
+    fun decrypt(
+        input: ByteArray,
+        associatedData: ByteArray? = null,
+    ): ByteArray
 }
 
+/**
+ * Key value storage for secrets.
+ *
+ * [load] returns `null` for a key that was never saved or was cleared. Implementations that
+ * detect tampering throw [FinGuardSecurityException] instead of returning untrusted data.
+ */
 interface StorageService {
     fun save(
         key: String,
@@ -15,6 +38,8 @@ interface StorageService {
     fun load(key: String): ByteArray?
 
     fun clear(key: String)
+
+    fun clearAll()
 }
 
 interface NetworkService {

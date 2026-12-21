@@ -195,6 +195,10 @@ private class InMemoryStorage : StorageService {
     override fun clear(key: String) {
         data.remove(key)
     }
+
+    override fun clearAll() {
+        data.clear()
+    }
 }
 
 private class FakeCryptoService : CryptoService {
@@ -202,20 +206,28 @@ private class FakeCryptoService : CryptoService {
         KeyGenerator.getInstance("AES").apply { init(KEY_SIZE) }.generateKey()
     private val random = SecureRandom()
 
-    override fun encrypt(input: ByteArray): ByteArray {
+    override fun encrypt(
+        input: ByteArray,
+        associatedData: ByteArray?,
+    ): ByteArray {
         val iv = ByteArray(12).also { random.nextBytes(it) }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, iv))
+        associatedData?.let { cipher.updateAAD(it) }
         val encrypted = cipher.doFinal(input)
         return iv + encrypted
     }
 
-    override fun decrypt(input: ByteArray): ByteArray {
+    override fun decrypt(
+        input: ByteArray,
+        associatedData: ByteArray?,
+    ): ByteArray {
         require(input.size > 12)
         val iv = input.copyOfRange(0, 12)
         val cipherText = input.copyOfRange(12, input.size)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
+        associatedData?.let { cipher.updateAAD(it) }
         return cipher.doFinal(cipherText)
     }
 }

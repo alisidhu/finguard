@@ -6,6 +6,7 @@ import com.finguard.sdk.core.AuthService
 import com.finguard.sdk.core.AuthSession
 import com.finguard.sdk.core.LogLevel
 import com.finguard.sdk.core.LoggingConfig
+import com.finguard.sdk.core.log
 
 internal class AuthServiceImpl(
     private val tokenManager: TokenManager,
@@ -97,10 +98,5 @@ internal class AuthServiceImpl(
     private fun audit(
         level: LogLevel,
         message: String,
-    ) {
-        val logger = logging.logger
-        if (logging.level.priority <= level.priority) {
-            logger.log(level, message)
-        }
-    }
+    ) = logging.log(level, message)
 }

@@ -46,4 +46,47 @@ class AESManagerTest {
             aesManager.decrypt(cipher)
         }
     }
+
+    @Test
+    fun `empty plaintext round trips`() {
+        val cipher = aesManager.encrypt(ByteArray(0))
+
+        assertArrayEquals(ByteArray(0), aesManager.decrypt(cipher))
+    }
+
+    @Test
+    fun `matching associated data decrypts`() {
+        val context = "storage:auth.token".toByteArray()
+        val cipher = aesManager.encrypt("secret".toByteArray(), context)
+
+        assertArrayEquals("secret".toByteArray(), aesManager.decrypt(cipher, context))
+    }
+
+    @Test
+    fun `different associated data is rejected`() {
+        val cipher = aesManager.encrypt("secret".toByteArray(), "storage:a".toByteArray())
+
+        assertThrows(DecryptionFailedException::class.java) {
+            aesManager.decrypt(cipher, "storage:b".toByteArray())
+        }
+    }
+
+    @Test
+    fun `missing associated data is rejected`() {
+        val cipher = aesManager.encrypt("secret".toByteArray(), "storage:a".toByteArray())
+
+        assertThrows(DecryptionFailedException::class.java) {
+            aesManager.decrypt(cipher)
+        }
+    }
+
+    @Test
+    fun `crypto failures are FinGuard security exceptions`() {
+        val cipher = aesManager.encrypt("secret".toByteArray())
+        cipher[cipher.size - 1] = cipher[cipher.size - 1].inc()
+
+        assertThrows(com.finguard.sdk.core.FinGuardSecurityException::class.java) {
+            aesManager.decrypt(cipher)
+        }
+    }
 }
