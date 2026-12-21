@@ -6,6 +6,49 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
+val publishedModules =
+    setOf(
+        "finguard-core",
+        "finguard-crypto",
+        "finguard-storage",
+        "finguard-network",
+        "finguard-auth",
+        "finguard-device",
+        "finguard-logging",
+    )
+
+subprojects {
+    group = "com.github.alisidhu.finguard"
+    version = "1.0.0"
+
+    if (name in publishedModules) {
+        apply(plugin = "maven-publish")
+
+        plugins.withId("com.android.library") {
+            extensions.configure<com.android.build.api.dsl.LibraryExtension> {
+                publishing {
+                    singleVariant("release") {
+                        withSourcesJar()
+                    }
+                }
+            }
+
+            afterEvaluate {
+                extensions.configure<PublishingExtension> {
+                    publications {
+                        create<MavenPublication>("release") {
+                            from(project.components["release"])
+                            groupId = project.group.toString()
+                            artifactId = project.name
+                            version = project.version.toString()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 spotless {
     kotlin {
         target("**/*.kt")
