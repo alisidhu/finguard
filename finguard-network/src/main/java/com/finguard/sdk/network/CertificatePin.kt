@@ -18,6 +18,16 @@ import com.finguard.sdk.core.Base64Compat
 class CertificatePin private constructor(
     val base64: String,
 ) {
+    /**
+     * This pin rendered in OkHttp's `CertificatePinner` syntax: the [OKHTTP_SHA256_PIN_MARKER]
+     * algorithm marker followed by the Base64 hash, for example `sha256/47DEQpj8HBSa...`.
+     *
+     * OkHttp expects pins in exactly this shape, so the network adapter maps a pin straight to
+     * this string instead of re-deriving the format in two places.
+     */
+    val okHttpPinSyntax: String
+        get() = OKHTTP_SHA256_PIN_MARKER + base64
+
     override fun equals(other: Any?): Boolean = other is CertificatePin && other.base64 == base64
 
     override fun hashCode(): Int = base64.hashCode()
@@ -27,6 +37,12 @@ class CertificatePin private constructor(
     companion object {
         /** A SHA-256 digest is always 32 bytes; a pin that decodes to any other length is invalid. */
         const val SHA256_PIN_SIZE_BYTES = 32
+
+        /**
+         * OkHttp renders a SHA-256 Subject Public Key Info pin with this literal marker. It is a
+         * wire-format constant from OkHttp's pin syntax, not a tunable, so it stays a named constant.
+         */
+        const val OKHTTP_SHA256_PIN_MARKER = "sha256/"
 
         /**
          * Parses [base64Pin] into a validated [CertificatePin].
