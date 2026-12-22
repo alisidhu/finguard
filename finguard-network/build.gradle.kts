@@ -36,7 +36,11 @@ android {
 dependencies {
     implementation(project(":finguard-core"))
     implementation(libs.androidx.core.ktx)
+    // OkHttp types appear in this module's public API (CertificatePinnerFactory returns a
+    // CertificatePinner), so it is exposed on the api configuration, not implementation.
+    api(libs.okhttp)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.tls)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }

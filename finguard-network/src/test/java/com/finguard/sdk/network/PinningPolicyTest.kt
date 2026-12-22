@@ -53,6 +53,11 @@ class PinningPolicyTest {
         }
     }
 
+    @Test
+    fun `pin renders in okhttp sha256 syntax`() {
+        assertEquals("sha256/$primaryPin", CertificatePin.parse(primaryPin).okHttpPinSyntax)
+    }
+
     // --- HostPins: mandatory backup pin ---
 
     @Test
