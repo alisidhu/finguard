@@ -46,6 +46,25 @@ The policy is validated up front and rejects, with a `PinningConfigException`:
 Callers check `policy.isExpired(nowEpochMillis)` before enforcing pins and stop pinning once a
 policy has lapsed, rather than risk locking users out with stale pins.
 
+## Applying pins to OkHttp
+
+`OkHttpCertificatePinnerFactory` turns a validated `PinningPolicy` into an OkHttp
+`CertificatePinner` with no extra configuration. Each host's pins are added under that host's
+name, including wildcard patterns such as `*.bank.example` (matched against one subdomain level
+by OkHttp).
+
+```kotlin
+val pinner = OkHttpCertificatePinnerFactory.create(policy)
+val client =
+    OkHttpClient.Builder()
+        .certificatePinner(pinner)
+        .build()
+```
+
+Expiry is not encoded in the `CertificatePinner` because OkHttp has no notion of it; check
+`policy.isExpired(nowEpochMillis)` and rebuild the client without the pinner once the policy
+has lapsed.
+
 ## How it works
 
 ```mermaid
@@ -72,8 +91,10 @@ A backup pin is mandatory, so rotating the server certificate never locks users 
 ## Status
 
 - `PinningPolicy`, `HostPins`, `CertificatePin`: available (this release).
-- OkHttp `CertificatePinner` mapping, TLS 1.2+ enforcement, cleartext blocking, and the
-  `NetworkService` that calls `secureRequest`: in progress, tracked in the backlog.
+- `OkHttpCertificatePinnerFactory`, the mapping from a `PinningPolicy` to an OkHttp
+  `CertificatePinner`: available (this release).
+- TLS 1.2+ enforcement, cleartext blocking, and the `NetworkService` that calls
+  `secureRequest`: in progress, tracked in the backlog.
 
 Notes:
 - Requires `finguard-core`.
