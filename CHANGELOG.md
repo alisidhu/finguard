@@ -14,3 +14,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   checks and aggregates them into a `DeviceIntegrity` report. The device is trusted only
   when every check passes, each failing check contributes one labelled issue line, and a
   check that throws fails closed without leaking its exception message.
+- `finguard-network`: `OkHttpCertificatePinnerFactory` maps a validated `PinningPolicy` to an
+  OkHttp `CertificatePinner`, applying each host's SHA-256 pins (wildcard hosts included).
