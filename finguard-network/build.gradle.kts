@@ -36,8 +36,9 @@ android {
 dependencies {
     implementation(project(":finguard-core"))
     implementation(libs.androidx.core.ktx)
-    // Exposed as api: TlsConfig returns an OkHttp ConnectionSpec and CleartextGuard takes an
-    // OkHttp HttpUrl, so consumers need the OkHttp types on their compile classpath.
+    // Exposed as api: the public API returns and accepts OkHttp types (CertificatePinner from
+    // OkHttpCertificatePinnerFactory, ConnectionSpec from TlsConfig, HttpUrl for CleartextGuard),
+    // so consumers need the OkHttp types on their compile classpath.
     api(libs.okhttp)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
