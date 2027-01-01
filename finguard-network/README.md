@@ -65,6 +65,29 @@ Expiry is not encoded in the `CertificatePinner` because OkHttp has no notion of
 `policy.isExpired(nowEpochMillis)` and rebuild the client without the pinner once the policy
 has lapsed.
 
+## Transport security: TLS floor and no cleartext
+
+Pinning only helps once a connection is encrypted, so the module also refuses weak transports.
+
+`TlsConfig` sets the lowest TLS version FinGuard will negotiate. The floor is TLS 1.2 by
+default and cannot be lowered: TLS 1.1, TLS 1.0 and SSL 3.0 are refused at construction with a
+`TlsConfigException`. `connectionSpec()` turns the floor into an OkHttp `ConnectionSpec`.
+
+```kotlin
+val spec = TlsConfig().connectionSpec() // offers TLS 1.2 and 1.3 only
+val client = OkHttpClient.Builder().connectionSpecs(listOf(spec)).build()
+```
+
+`CleartextGuard` refuses http URLs outright, so a request can never leave the device
+unencrypted even if an endpoint is misconfigured or an https URL is rewritten to http:
+
+```kotlin
+CleartextGuard.requireEncrypted(request.url) // throws CleartextBlockedException on http
+```
+
+The refusal names only the host, never the path or query, so a blocked request cannot leak a
+token into a log.
+
 ## How it works
 
 ```mermaid
@@ -90,11 +113,11 @@ A backup pin is mandatory, so rotating the server certificate never locks users 
 
 ## Status
 
-- `PinningPolicy`, `HostPins`, `CertificatePin`: available (this release).
-- `OkHttpCertificatePinnerFactory`, the mapping from a `PinningPolicy` to an OkHttp
-  `CertificatePinner`: available (this release).
-- TLS 1.2+ enforcement, cleartext blocking, and the `NetworkService` that calls
-  `secureRequest`: in progress, tracked in the backlog.
+- `PinningPolicy`, `HostPins`, `CertificatePin`: available.
+- `OkHttpCertificatePinnerFactory` (maps a `PinningPolicy` to an OkHttp `CertificatePinner`):
+  available.
+- `TlsConfig` (TLS 1.2+ floor) and `CleartextGuard` (blocks http): available (this release).
+- The `NetworkService` that calls `secureRequest`: in progress, tracked in the backlog.
 
 Notes:
 - Requires `finguard-core`.

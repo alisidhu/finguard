@@ -36,7 +36,10 @@ android {
 dependencies {
     implementation(project(":finguard-core"))
     implementation(libs.androidx.core.ktx)
-    implementation(libs.okhttp)
+    // Exposed as api: the public API returns and accepts OkHttp types (CertificatePinner from
+    // OkHttpCertificatePinnerFactory, ConnectionSpec from TlsConfig, HttpUrl for CleartextGuard),
+    // so consumers need the OkHttp types on their compile classpath.
+    api(libs.okhttp)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

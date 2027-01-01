@@ -16,3 +16,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   check that throws fails closed without leaking its exception message.
 - `finguard-network`: `OkHttpCertificatePinnerFactory` maps a validated `PinningPolicy` to an
   OkHttp `CertificatePinner`, applying each host's SHA-256 pins (wildcard hosts included).
+- `finguard-network`: `TlsConfig` enforces a TLS 1.2+ floor (TLS 1.1, 1.0 and SSL 3.0 refused)
+  and builds an OkHttp `ConnectionSpec`, and `CleartextGuard` refuses http URLs with a
+  `CleartextBlockedException` that names only the host.
