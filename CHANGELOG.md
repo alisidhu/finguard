@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to FinGuard are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- `finguard-device`: `IntegrityCheck` interface and `IntegrityCheckOutcome` for single
+  purpose device integrity detectors, and `DeviceIntegrityAssessor` which runs a set of
+  checks and aggregates them into a `DeviceIntegrity` report. The device is trusted only
+  when every check passes, each failing check contributes one labelled issue line, and a
+  check that throws fails closed without leaking its exception message.
