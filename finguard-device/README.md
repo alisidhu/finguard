@@ -24,9 +24,56 @@ Available today:
 - `DeviceIntegrityAssessor`: runs a list of checks and aggregates them into a
   `DeviceIntegrity` report (trusted only when every check passes), failing closed if a check
   throws.
+- `FileSystemProbe` and `RealFileSystemProbe`: a minimal, injectable view of the file system
+  so file based checks can be tested without a rooted device.
+- `RootDetectionConfig`: configurable `su` binary paths and dangerous build tags, each with a
+  secure default, so no detection list is hard coded.
+- `SuBinaryCheck`: flags a root `su` binary found on the device file system.
+- `TestKeysBuildCheck`: flags a build signed with dangerous tags such as `test-keys`.
 
-Roadmap (not yet implemented): concrete root, emulator, debugger, APK signature and native
-Frida/Xposed checks, and an `IntegrityPolicy` that chooses allow, warn or block per build.
+Roadmap (not yet implemented): emulator and debugger checks, APK signature verification,
+native Frida/Xposed checks, and an `IntegrityPolicy` that chooses allow, warn or block per
+build.
+
+## Root detection
+
+Root checks are ordinary `IntegrityCheck`s, so they slot straight into the assessor. Each one
+is a small, single purpose class, and the lists they inspect are configuration, not constants.
+
+```kotlin
+val assessor = DeviceIntegrityAssessor(
+    listOf(
+        SuBinaryCheck(), // inspects the real file system with RootDetectionConfig defaults
+        TestKeysBuildCheck(android.os.Build.TAGS.orEmpty()),
+    ),
+)
+
+val integrity = assessor.assess()
+if (!integrity.isTrusted) blockSensitiveAction(integrity.issues)
+```
+
+```mermaid
+flowchart TB
+  Cfg["RootDetectionConfig<br/>su paths + dangerous build tags,<br/>secure defaults"]
+  Cfg --> Su["SuBinaryCheck"]
+  Cfg --> Tk["TestKeysBuildCheck"]
+  Probe["FileSystemProbe<br/>injectable, RealFileSystemProbe on device"] --> Su
+  Tags["Build.TAGS supplied by the app"] --> Tk
+  Su -->|"any su path present"| SuF["Failed: su binary present"]
+  Su -->|"none present"| SuP["Passed"]
+  Tk -->|"dangerous tag found"| TkF["Failed: names only the matched tag"]
+  Tk -->|"none found"| TkP["Passed"]
+  SuF --> Agg["DeviceIntegrityAssessor"]
+  SuP --> Agg
+  TkF --> Agg
+  TkP --> Agg
+  Agg --> V["DeviceIntegrity<br/>untrusted if any check failed"]
+```
+
+Detection lists live in `RootDetectionConfig`, never hard coded in the checks, so an app can
+extend them. Findings stay non sensitive: `SuBinaryCheck` reports a fixed message and never
+the matched path, and `TestKeysBuildCheck` names only a tag drawn from its configured list,
+so nothing unexpected in `Build.TAGS` can reach a report or log.
 
 ## Usage
 
